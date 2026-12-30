@@ -90,9 +90,10 @@ export function RouteMap({progress,coins=0,target=true}:{progress?:number;coins?
         <Path d="M-10 252 H400 M122 -10 V630 M-10 502 Q162 462 400 522 M252 -10 Q242 202 302 402 T342 630"
           stroke={c.mapRoad} strokeWidth={11} fill="none"/>
         <Path d="M-10 352 H400 M212 -10 V630" stroke={c.minor} strokeWidth={5} fill="none"/>
+        {target && <>
         <Path d="M152 248 Q232 236 314 256" stroke={c.lavender} opacity={.55} strokeWidth={2.5}
           strokeDasharray="2 7" strokeLinecap="round" fill="none"/>
-        <Trail d="M92 316 Q112 292 130 274 Q142 262 150 250"/>
+        <Trail d="M92 316 Q112 292 130 274 Q142 262 150 250"/></>}
         <Text fontFamily={fontMap} x={294} y={308} fontSize={s.copy} fill={c.lakeLabel}>Lake</Text>
         <Text fontFamily={fontMap} x={50} y={208} fontSize={s.footer} fill={c.parkLabel}>Riverside Park</Text>
         <Text fontFamily={fontMap} x={140} y={244} fontSize={s.label} fill={c.roadLabel}>Mill Lane</Text>
@@ -101,9 +102,9 @@ export function RouteMap({progress,coins=0,target=true}:{progress?:number;coins?
         <Path d="M324 256v22" stroke={c.volt} strokeWidth={3}/>
         <Ellipse cx={328} cy={284} rx={16} ry={5} fill={c.lavender} opacity={.35}/>
         <Text fontFamily={fontMap} x={328} y={303} textAnchor="middle" fontWeight="bold" fontSize={s.mini} fill={c.pale}>Waterfall</Text>
-        <Pickup x={106} y={294} r={15}/><Pickup x={128} y={270} r={14}/>
-        <Pickup x={50} y={300}/><Pickup x={248} y={312}/>
-        <Gate mini={false}/><Here mini={false} x={92} y={316}/>
+        {coins<2 && <><Pickup x={106} y={294} r={15}/><Pickup x={128} y={270} r={14}/>
+        <Pickup x={50} y={300}/><Pickup x={248} y={312}/></>}
+        {target && <Gate mini={false}/>}<Here mini={false} x={92} y={316}/>
       </>}
     </Svg>
   </View>;

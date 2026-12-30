@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector);
 let token;
+let guestMode = false;
 let editing;
 let activePlan;
 let editingSession;
@@ -23,9 +24,10 @@ async function request(path, method = 'GET', data) {
     });
     if (!response.ok) {
         if ([401, 403].includes(response.status) && path !== 'login') location.reload();
+        if (path === 'guest' && response.status === 404 && !data.username) return false;
         throw new Error({
             401: 'Check your username and password.',
-            409: path === 'register' ? 'Username taken.' : 'Session already completed or skipped. Reload to see changes.',
+            409: ['register','guest'].includes(path) ? 'Username taken. Pick a different name.' : 'Session already completed or skipped. Reload to see changes.',
             400: 'Check the entered values.',
             404: 'Workout unavailable.'
         }[response.status] || 'Request failed.');
@@ -141,6 +143,12 @@ $('#auth').onsubmit = event => {
     event.preventDefault();
     const fields = new URLSearchParams(new FormData(event.target));
     run(async () => {
+        if (guestMode) {
+            await request('guest','POST',{username: fields.get('username')});
+            sessionChanges.postMessage('created');
+            location.reload();
+            return;
+        }
         if (event.submitter.value === 'register') {
             await request('register', 'POST', Object.fromEntries(fields));
         }
@@ -258,6 +266,22 @@ $('#stop').onclick = () => {
 run(async () => {
     const session = await request('session');
     token = session.token;
+    guestMode = session.mode === 'guest';
+    if (guestMode && !session.username) {
+        const restored = await request('guest','POST',{});
+        if (restored !== false) {
+            location.reload();
+            return;
+        }
+    }
+    if (!guestMode) {
+        $('#deviceHint').hidden = true;
+        $('#passwordFields').hidden = false;
+        $('#auth').elements.password.disabled = false;
+        $('#auth').elements.password.required = true;
+        $('#begin').textContent = 'Log in';
+        $('#logout').hidden = false;
+    }
     if (!session.username) {
         $('#auth').hidden = false;
         return;

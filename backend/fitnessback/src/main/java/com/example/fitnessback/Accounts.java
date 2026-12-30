@@ -31,6 +31,7 @@ class Account {
     @Id
     String username;
     String passwordHash;
+    String deviceHash;
 }
 
 interface Accounts extends JpaRepository<Account, String> {
@@ -44,6 +45,7 @@ class LoginConfig {
     @Bean
     UserDetailsService users(Accounts accounts) {
         return name -> accounts.findById(name)
+            .filter(account -> account.deviceHash == null)
             .map(account -> User.withUsername(account.username).password(account.passwordHash)
                 .roles("USER").build())
             .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
@@ -65,16 +67,21 @@ class LoginConfig {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, org.springframework.security.core.session.SessionRegistry registry) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, org.springframework.security.core.session.SessionRegistry registry,
+                                 @org.springframework.beans.factory.annotation.Value("${fitness.password-login:false}") boolean passwords) throws Exception {
+        if (passwords) {
+            http.formLogin(form -> form.loginProcessingUrl("/api/login")
+                .successHandler((request, response, user) -> response.setStatus(204))
+                .failureHandler((request, response, error) -> response.setStatus(401)));
+        }
         return http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/app.js", "/api/session", "/api/register", "/error").permitAll()
+                .requestMatchers("/", "/index.html", "/app.js", "/planner.js", "/training.js",
+                    "/api/session", "/api/register", "/api/guest", "/error").permitAll()
                 .anyRequest().authenticated())
             .sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(registry)
                 .expiredSessionStrategy(event -> event.getResponse().setStatus(401)))
-            .formLogin(form -> form.loginProcessingUrl("/api/login")
-                .successHandler((request, response, user) -> response.setStatus(204))
-                .failureHandler((request, response, error) -> response.setStatus(401)))
             .logout(logout -> logout.logoutUrl("/api/logout")
+                .deleteCookies("fitness-device")
                 .logoutSuccessHandler((request, response, user) -> response.setStatus(204)))
             .exceptionHandling(errors -> errors.authenticationEntryPoint(
                 (request, response, error) -> response.setStatus(401)))
@@ -84,6 +91,8 @@ class LoginConfig {
 
 @RestController
 class AccountController {
+    @org.springframework.beans.factory.annotation.Value("${fitness.password-login:false}")
+    private boolean passwords;
     private final Accounts accounts;
     private final BCryptPasswordEncoder encoder;
 
@@ -97,12 +106,14 @@ class AccountController {
 
     @GetMapping("/api/session")
     Map<String, String> session(Principal user, CsrfToken token) {
-        return Map.of("username", user == null ? "" : user.getName(), "token", token.getToken());
+        return Map.of("username", user == null ? "" : user.getName(), "token", token.getToken(),
+            "mode", passwords ? "password" : "guest");
     }
 
     @PostMapping("/api/register")
     @ResponseStatus(CREATED)
     void register(@Valid @RequestBody Registration input) {
+        if (!passwords) throw new ResponseStatusException(NOT_FOUND);
         if (input.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(BAD_REQUEST);
         }

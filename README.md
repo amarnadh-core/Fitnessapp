@@ -4,6 +4,8 @@ This workspace contains a Spring Boot workout tracker and a separate Expo advent
 
 ## Backend and workout tracker
 
+Username creation is the default. The browser receives a private, 90-day HttpOnly cookie that restores the newly created guest profile. A username alone cannot reopen an existing profile. Clearing cookies loses access, and anyone using the same browser profile shares that access. Existing password accounts remain separate. To temporarily restore the old login and registration screen for those accounts, start Spring with `FITNESS_PASSWORD_LOGIN=true`. Guest creation and device restoration are disabled in that mode.
+
 With a Java 21 JDK, run these commands from PowerShell:
 
 ```powershell
@@ -31,16 +33,21 @@ Exit codes: 0 verified, 2 missing or invalid settings, 3 authentication failed, 
 
 ## Mobile design preview
 
+For a stable web preview from the mobile directory, run `npm run build:web` followed by `npm run preview`. Open http://127.0.0.1:8123/. Device profiles are tied to their origin, so this build and the Expo development URL have independent preview data.
+
+On first launch pick a local username. Continue solo or use the sample squad code `TRAIL72` under Join with invite. For the sample finish, start a checkpoint walk, wait about nine seconds for the accelerated 08:24 timer, then Pause → Finish. Use You → Preview states to try offline rewards, weak GPS, checkpoint completion, no targets and the empty squad. The preview stores profiles, activity and purchases locally. Its routes, squad, report delivery, share links, reactions and network conditions are simulations. No real GPS or push notification access is requested.
+
 In another terminal:
 
 ```powershell
 cd mobile
 npm ci
 npm run check
+npm test
 npm run web
 ```
 
-Use the URL printed by Expo. The approval checkpoint covers Explore and Recording. The side-by-side review uses the original local design document, which is excluded from the public repository. For that comparison, run `npm run web -- --port 8121` and `npm run review` in separate terminals inside mobile, then visit http://127.0.0.1:8118/.
+Use the URL printed by Expo. The approved mobile journey now starts with a local username. Weekly goals and squad membership are optional. The side-by-side review uses the original local design document, which is excluded from the public repository. For that comparison, run `npm run web -- --port 8121` and `npm run review` in separate terminals inside mobile, then visit http://127.0.0.1:8118/.
 
 ## Later hosting
 

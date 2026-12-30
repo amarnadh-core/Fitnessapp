@@ -222,7 +222,10 @@ class AccountRemoval {
         String name = user.getName();
         var player = users.lock(name);
         var account = accounts.findById(name).orElseThrow();
-        if (!encoder.matches(confirmation.password(), account.passwordHash)) throw new ResponseStatusException(FORBIDDEN);
+        boolean confirmed = account.deviceHash == null
+            ? encoder.matches(confirmation.password(), account.passwordHash)
+            : name.equals(confirmation.password());
+        if (!confirmed) throw new ResponseStatusException(FORBIDDEN);
         squad.leaveSquad(player);
         reports.deleteByReporterOrReportedUser(name, name);
         for (var other : players.findByBlockedContaining(name)) other.blocked.remove(name);

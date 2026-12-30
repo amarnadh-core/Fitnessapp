@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
 
 @SpringBootTest(properties = {
+    "fitness.password-login=true",
     "spring.datasource.url=jdbc:h2:mem:adventure",
     "adventure.targets.gate.kind=CHECKPOINT", "adventure.targets.gate.name=Test gate",
     "adventure.targets.gate.latitude=1", "adventure.targets.gate.longitude=2",

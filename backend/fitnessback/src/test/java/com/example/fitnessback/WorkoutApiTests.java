@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:workouts")
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:workouts","fitness.password-login=true"})
 class WorkoutApiTests {
     @Test
     void repeatingPlansKeepIndividualChanges(@Autowired WebApplicationContext context) throws Exception {
