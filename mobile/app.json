@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Move Together",
+    "slug": "move-together",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.fitnessapp.movetogether"
+    },
+    "android": {
+      "package": "com.fitnessapp.movetogether"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Private attachments and local configuration
+.codex-attachments/
+/docs/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+application-local.*
+**/data/
+*.mv.db
+*.trace.db
+*.log
+
+# Build and editor state
+node_modules/
+.expo/
+target/
+dist/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

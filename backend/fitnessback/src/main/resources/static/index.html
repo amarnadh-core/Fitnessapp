@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout log</title>
+<script defer src="/app.js"></script>
+<script defer src="/training.js"></script>
+<script defer src="/planner.js"></script>
+<h1>Workout log</h1>
+<p role="status" id="message"></p>
+<form id="auth" hidden method="post">
+  <label>Username <input name="username" required pattern="[a-zA-Z0-9_]{3,32}" autocomplete="username"></label>
+  <p>Use 3–32 letters, numbers or underscores.</p>
+  <label>Password <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+  <p>Use at least 8 characters and up to 72 bytes.</p>
+  <button>Log in</button>
+  <button value="register">Register and log in</button>
+</form>
+<main hidden>
+  <span id="username"></span> <button id="logout">Log out</button>
+  <details>
+    <summary>Exercise library</summary>
+    <label>Search exercises <input id="search" type="search"></label>
+    <label>Muscle group <select id="muscle"></select></label>
+    <label>Equipment <select id="equipment"></select></label>
+    <p>Type any new exercise in a set. Saving the routine or workout adds it to your library.</p>
+    <div id="library"></div>
+  </details>
+  <h2>Today</h2>
+  <div id="today"></div>
+  <h2>Weekly planner</h2>
+  <form id="schedule">
+    <label>Routine <select id="plannedRoutine" required></select></label>
+    <label>Start date <input type="date" id="plannedDate" required></label>
+    <label><input type="checkbox" id="repeatWeekly"> Repeat weekly</label>
+    <fieldset id="weekdays" hidden>
+      <legend>Repeat on or after the start date</legend>
+      <label><input type="checkbox" value="MONDAY">Monday</label>
+      <label><input type="checkbox" value="TUESDAY">Tuesday</label>
+      <label><input type="checkbox" value="WEDNESDAY">Wednesday</label>
+      <label><input type="checkbox" value="THURSDAY">Thursday</label>
+      <label><input type="checkbox" value="FRIDAY">Friday</label>
+      <label><input type="checkbox" value="SATURDAY">Saturday</label>
+      <label><input type="checkbox" value="SUNDAY">Sunday</label>
+    </fieldset>
+    <button id="scheduleButton">Schedule routine</button>
+  </form>
+  <button id="previousWeek">Previous week</button>
+  <button id="currentWeek">This week</button>
+  <button id="nextWeek">Next week</button>
+  <p id="weekCount"></p>
+  <div id="calendar"></div>
+  <h2>My routines</h2>
+  <div id="routines"></div>
+  <datalist id="exercises"></datalist>
+  <h2 id="heading">New workout</h2>
+  <p id="plannedSession"></p>
+  <form id="workout">
+    <label>Name <input id="title" maxlength="100" required></label>
+    <label>Date <input id="date" type="date" required></label>
+    <fieldset><legend>Sets</legend><div id="sets"></div>
+      <button type="button" id="add">Add set</button>
+    </fieldset>
+    <button id="saveWorkout">Save workout</button>
+    <button type="submit" value="routine" formnovalidate>Save as new routine</button>
+    <button type="button" id="cancel">Clear form</button>
+  </form>
+  <fieldset>
+    <legend>Rest timer</legend>
+    <label>Seconds <input id="seconds" type="number" min="1" max="3600" required value="90"></label>
+    <button id="start">Start rest</button>
+    <button id="stop">Stop</button>
+    <output id="remaining"></output>
+  </fieldset>
+  <h2>Progress</h2>
+  <p id="week"></p>
+  <label>Exercise <select id="filter"></select></label>
+  <p id="stats"></p>
+  <section id="progress" hidden>
+    <h3 id="records"></h3>
+    <ul id="bests"></ul>
+    <label>Chart metric <select id="metric">
+      <option value="weight">Heaviest set (kg)</option>
+      <option value="reps">Most reps in one set</option>
+      <option value="volume">Daily volume (kg)</option>
+      <option value="total">Daily reps</option>
+    </select></label>
+    <p id="trend"></p>
+    <canvas id="chart" width="640" height="220" style="max-width:100%" role="img"></canvas>
+    <details><summary>Daily results</summary>
+      <table>
+        <thead><tr><th>Date</th><th>Heaviest (kg)</th><th>Best reps</th><th>Volume (kg)</th><th>Total reps</th></tr></thead>
+        <tbody id="daily"></tbody>
+      </table>
+    </details>
+  </section>
+  <h2>My workouts</h2>
+  <div id="history"></div>
+</main>
+<template>
+  <div>
+    <label>Exercise <input list="exercises" required maxlength="100"></label>
+    <label>Reps <input type="number" min="1" required></label>
+    <label>Weight (kg) <input type="number" min="0" max="99999.99" step="0.01" required></label>
+    <button type="button">Remove set</button>
+    <button type="button" class="copy">Duplicate set</button>
+    <small></small>
+  </div>
+</template>
+</html>

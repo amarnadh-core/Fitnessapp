@@ -1,0 +1,322 @@
+[
+  {
+    "muscle": "Chest",
+    "equipment": "Barbell",
+    "name": "Bench press"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Barbell",
+    "name": "Incline bench press"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Barbell",
+    "name": "Close-grip bench press"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Dumbbells",
+    "name": "Dumbbell bench press"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Dumbbells",
+    "name": "Incline dumbbell press"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Dumbbells",
+    "name": "Dumbbell fly"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Bodyweight",
+    "name": "Push-up"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Bodyweight",
+    "name": "Dip"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Bodyweight",
+    "name": "Incline push-up"
+  },
+  {
+    "muscle": "Chest",
+    "equipment": "Cable",
+    "name": "Cable fly"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Bodyweight",
+    "name": "Pull-up"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Bodyweight",
+    "name": "Chin-up"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Bodyweight",
+    "name": "Inverted row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Barbell",
+    "name": "Barbell row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Barbell",
+    "name": "Pendlay row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Dumbbells",
+    "name": "Single-arm dumbbell row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Dumbbells",
+    "name": "Chest-supported dumbbell row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Cable",
+    "name": "Lat pulldown"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Cable",
+    "name": "Seated cable row"
+  },
+  {
+    "muscle": "Back",
+    "equipment": "Cable",
+    "name": "Straight-arm pulldown"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Barbell",
+    "name": "Overhead press"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Barbell",
+    "name": "Push press"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Dumbbells",
+    "name": "Lateral raise"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Dumbbells",
+    "name": "Dumbbell shoulder press"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Dumbbells",
+    "name": "Reverse fly"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Cable",
+    "name": "Face pull"
+  },
+  {
+    "muscle": "Shoulders",
+    "equipment": "Cable",
+    "name": "Cable lateral raise"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Dumbbells",
+    "name": "Biceps curl"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Dumbbells",
+    "name": "Hammer curl"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Dumbbells",
+    "name": "Triceps kickback"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Barbell",
+    "name": "Barbell curl"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Barbell",
+    "name": "Skull crusher"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Cable",
+    "name": "Triceps pushdown"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Cable",
+    "name": "Cable curl"
+  },
+  {
+    "muscle": "Arms",
+    "equipment": "Cable",
+    "name": "Overhead cable extension"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "name": "Squat"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "name": "Front squat"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "name": "Deadlift"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "name": "Romanian deadlift"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Barbell",
+    "name": "Sumo deadlift"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Bodyweight",
+    "name": "Lunge"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Bodyweight",
+    "name": "Calf raise"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Bodyweight",
+    "name": "Step-up"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Bodyweight",
+    "name": "Reverse lunge"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Dumbbells",
+    "name": "Goblet squat"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Dumbbells",
+    "name": "Bulgarian split squat"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Dumbbells",
+    "name": "Dumbbell lunge"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Machine",
+    "name": "Leg press"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Machine",
+    "name": "Leg extension"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Machine",
+    "name": "Leg curl"
+  },
+  {
+    "muscle": "Legs",
+    "equipment": "Machine",
+    "name": "Hack squat"
+  },
+  {
+    "muscle": "Glutes",
+    "equipment": "Barbell",
+    "name": "Hip thrust"
+  },
+  {
+    "muscle": "Glutes",
+    "equipment": "Bodyweight",
+    "name": "Glute bridge"
+  },
+  {
+    "muscle": "Glutes",
+    "equipment": "Bodyweight",
+    "name": "Donkey kick"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "name": "Crunch"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "name": "Sit-up"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "name": "Hanging leg raise"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "name": "Dead bug"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Bodyweight",
+    "name": "Bicycle crunch"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Cable",
+    "name": "Cable crunch"
+  },
+  {
+    "muscle": "Core",
+    "equipment": "Cable",
+    "name": "Wood chop"
+  },
+  {
+    "muscle": "Full body",
+    "equipment": "Kettlebell",
+    "name": "Kettlebell swing"
+  },
+  {
+    "muscle": "Full body",
+    "equipment": "Kettlebell",
+    "name": "Kettlebell clean"
+  },
+  {
+    "muscle": "Full body",
+    "equipment": "Bodyweight",
+    "name": "Burpee"
+  }
+]
