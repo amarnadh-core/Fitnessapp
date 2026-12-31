@@ -13,11 +13,10 @@ services:
         value: "false"
       - key: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=75.0 -XX:+UseSerialGC"
-      # Set these in Render Dashboard for persistent PostgreSQL (Neon, Supabase, or Render Postgres).
-      # JDBC format: jdbc:postgresql://<host>:<port>/<db>?sslmode=require
-      - key: SPRING_DATASOURCE_URL
-        sync: false
-      - key: SPRING_DATASOURCE_USERNAME
-        sync: false
-      - key: SPRING_DATASOURCE_PASSWORD
-        sync: false
+      # Optional: uncomment and fill in for persistent PostgreSQL (otherwise uses ephemeral H2 in /app/data for demos).
+      # - key: SPRING_DATASOURCE_URL
+      #   sync: false
+      # - key: SPRING_DATASOURCE_USERNAME
+      #   sync: false
+      # - key: SPRING_DATASOURCE_PASSWORD
+      #   sync: false
