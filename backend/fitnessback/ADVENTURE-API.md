@@ -1,10 +1,10 @@
 # Adventure API
 
-The Spring Boot module uses the existing account, H2 database and security configuration. The Expo design preview still uses its own mock data. Start the API with `.\mvnw.cmd spring-boot:run` in this folder. The default address is `http://127.0.0.1:8080`.
+The Spring Boot module uses the existing account, H2 database and security configuration. Spring serves the exported Expo client at `/mobile`. The authenticated `GET /api/mobile` returns the current profile, session history, unfinished session, squad, activity, invite metadata and server clock. Request private route points separately when viewing a session. Start the API with `.\mvnw.cmd spring-boot:run` in this folder. The default address is `http://127.0.0.1:8080`.
 
 ## Authentication and time
 
-Keep the session cookie. Fetch `GET /api/session` and send its token as `X-CSRF-TOKEN` on every write, including login and logout. Login uses form fields `username` and `password` at `POST /api/login`. Fetch a fresh token after login. Use JSON for adventure requests.
+Keep the session cookie. Fetch `GET /api/session` and send its token as `X-CSRF-TOKEN` on every write, including login and logout. In default guest mode, send POST /api/guest with {"username":"your_name"} once. Restore using an empty JSON object and the device cookie. Fetch a fresh token after either request. Password login is optional and requires the password mode setting. Use JSON for adventure requests.
 
 Days reset at 00:00 UTC and weeks begin on Monday. A session needs positive active time to qualify. Its finish date determines its credit day. Strength logs and planned routines stay separate from recorded adventure sessions.
 
@@ -45,7 +45,7 @@ For an outdoor interval, add an ordered `samples` array of objects shaped like `
 
 ### Location catalog
 
-`POST /api/targets/nearby` takes latitude and longitude in the body and returns straight-line distances within 2 km. The catalog starts empty. Configure verified targets in external Spring properties. Each `adventure.targets.<id>` entry takes kind (COIN or CHECKPOINT), name, latitude, longitude, and optional surface, access and lighting notes. Pass the returned ID as the session checkpoint. Test coordinates are confined to the test context.
+`POST /api/targets/nearby` takes latitude and longitude in the body and returns straight-line distances within 2 km. The catalog starts empty. If no configured checkpoint is in the results, the API offers a personal return-to-start loop with ID `@start`. Its first accepted GPS point is the origin. A user must reach at least 50 m away, then come back within 20 m. The server returns `leftOrigin` and `reached` and excludes this loop from the catalog coin bonus. Configure verified targets in external Spring properties. Each `adventure.targets.<id>` entry takes kind (COIN or CHECKPOINT), name, latitude, longitude, and optional surface, access and lighting notes. Pass the returned ID as the session checkpoint. Test coordinates are confined to the test context.
 
 ## Personal progress and privacy
 
@@ -53,7 +53,7 @@ For an outdoor interval, add an ordered `samples` array of objects shaped like `
 - `PUT /api/me/goal` takes `{"days":3}` or `{"days":null}` to skip. Changes take effect next Monday. `PUT /api/me/rest` marks today as rest. `PUT /api/me/notifications` takes `{"notifications":true}` and saves preference only. The default is off.
 - `PUT /api/me/wardrobe/{item}` buys and equips, or equips an owned item for free. Use the item IDs returned in the profile. `DELETE /api/me/wardrobe/equipped` removes the equipped item.
 - `PUT /api/me/blocks/{name}` blocks a squad peer and leaves the shared squad. `DELETE` on the same path removes the block. `POST /api/me/reports` accepts a reason and exactly one of username or targetId. Reports go to private database storage for review.
-- `DELETE /api/me` requires the current password in a JSON body. This removes account data, including the private training log, routines and schedule, and expires other sessions in this server process.
+- `DELETE /api/me` requires the exact username in the password field in guest mode, or the current password in password mode. This removes account data, including the private training log, routines and schedule, and expires other sessions in this server process.
 
 ## Private squads
 

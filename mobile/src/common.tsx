@@ -3,7 +3,7 @@ import {View,ScrollView,TextInput,StyleSheet,TextInputProps} from 'react-native'
 import Svg,{Path,Polygon,Rect,Circle} from 'react-native-svg';
 import {Type,Tap,GlassCard,Avatar,Chip} from './controls';
 import {space as s,color as c,layout as l,radius as r} from './theme';
-import {Profile,wardrobe} from './player';
+import {Profile} from './player';
 
 export const ui=StyleSheet.create({
   page:{paddingTop:s.top,paddingHorizontal:s.side,paddingBottom:s.xxl,gap:s.xl,flexGrow:1},
@@ -87,7 +87,7 @@ export function Waterfall() {
 }
 
 export function Portrait({profile:p}:{profile:Profile}) {
-  const index=wardrobe.findIndex(item=>item.name===p.equipped);
+  const index=p.wardrobe.findIndex(item=>item.name===p.equipped);
   return <View style={[l.center,{height:s.stat,width:s.stat}]}>
     <View style={{transform:[{scale:2}]}}><Avatar letter={p.name[0].toUpperCase()} accent={c.volt}/></View>
     <View style={StyleSheet.absoluteFill}>

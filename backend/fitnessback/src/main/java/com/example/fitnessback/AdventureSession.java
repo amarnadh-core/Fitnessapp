@@ -22,6 +22,8 @@ class AdventureSession {
     @Enumerated(EnumType.STRING) Place place;
     @Enumerated(EnumType.STRING) State state;
     String checkpoint;
+    Double pinLatitude;
+    Double pinLongitude;
     Instant startedAt;
     Instant resumedAt;
     Instant finishedAt;
@@ -34,6 +36,8 @@ class AdventureSession {
     boolean reached;
     boolean capped;
     Long previousPoint;
+    Long loopOrigin;
+    Boolean leftOrigin;
 
     protected AdventureSession() {}
 
@@ -69,6 +73,9 @@ interface Sessions extends JpaRepository<AdventureSession, Long> {
     List<AdventureSession> findTop50ByOwnerAndStateOrderByFinishedAtDesc(String owner, AdventureSession.State state);
     List<AdventureSession> findByOwnerAndCreditedOnBetweenAndState(String owner, LocalDate first, LocalDate last,
                                                                  AdventureSession.State state);
+    @Modifying
+    @Query("update AdventureSession s set s.pinLatitude=null, s.pinLongitude=null where s.finishedAt <= ?1 and s.pinLatitude is not null")
+    int purgePins(Instant cutoff);
     void deleteByOwner(String owner);
 }
 

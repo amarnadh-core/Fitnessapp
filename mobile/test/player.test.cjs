@@ -1,74 +1,75 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {initial,complete,reconcile,today,nextMonday,level}=require('../.expo/test/player.js');
-const {example}=require('../.expo/test/mock.js');
-const walk={mode:'Walk',target:true};
-const indoor={mode:'Indoor',target:false,place:'Home'};
-const sample=()=>initial('preview',3,'demo');
+const {timer,pace,monday,goalDays,displayName}=require('../.expo/test/player.js');
 
-test('checkpoint bonus requires reaching the target and is awarded once',()=>{
-  const gate={...walk,reachGate:true};
-  const early=complete(sample(),gate,example.duration-1);
-  assert.equal(early.sessions[0].skipped,true);
-  const finish=complete(early,gate,example.duration);
-  assert.equal(finish.sessions[0].coins,5);
-  assert.equal(finish.sessions[0].skipped,false);
-  assert.equal(complete(finish,gate,example.duration).sessions[0].coins,2);
+test('active days count once even with multiple sessions',()=>{
+  assert.equal(goalDays({week:[{sessions:2},{sessions:0,rest:true},{sessions:1}]}),2);
+  assert.equal(monday('2026-01-04'),'2025-12-29');
+});
+test('server summaries display duration, mode and limited GPS accurately',()=>{
+  assert.equal(timer(3605),'60:05');
+  assert.equal(pace(180,0),'—');
+  assert.equal(pace(600,2),"5'00\"");
+  assert.equal(displayName('FIRST_SESSION'),'First Session');
 });
 
-test('worked example and daily contribution limit',()=>{
-  const player=complete(sample(),walk,example.duration);
-  assert.equal(player.balance,44);
-  assert.equal(player.nodes,6);
-  assert.equal(player.sessions[0].unlocked,true);
-  assert.equal(player.sessions[0].xp,10);
-  assert.equal(player.sessions[0].distance,example.kilometres);
-  assert.equal(player.sessions[0].skipped,true);
-  const repeat=complete(player,walk,example.duration);
-  assert.equal(repeat.sessions[0].xp,0);
-  assert.equal(repeat.sessions[0].contributed,false);
-  assert.equal(repeat.nodes,6);
+const {project,frame,pan,viewport,zoomLevel}=require('../.expo/test/tiles.js');
+const london={latitude:51.5033,longitude:-.1196};
+
+test('no GPS means a world overview without a user pin',()=>{
+  assert.deepEqual(frame([],360,210,false),{x:.5,y:.5,z:1});
+  assert.deepEqual(project({latitude:0,longitude:0}),{x:.5,y:.5});
+  assert.equal(zoomLevel(24),19);
+  assert.equal(zoomLevel(-2),0);
 });
 
-test('indoor reward only once and no GPS distance',()=>{
-  const first=complete(sample(),indoor,30);
-  assert.equal(first.sessions[0].distance,0);
-  assert.equal(first.sessions[0].coins,2);
-  const second=complete(first,indoor,30);
-  assert.equal(second.sessions[0].coins,0);
-  assert.equal(second.balance,first.balance);
+test('live map follows the latest fix and saved map fits the entire trace',()=>{
+  const trace=[london,{latitude:51.512,longitude:-.094},{latitude:51.49,longitude:-.06}];
+  const last=trace.at(-1);
+  const live=viewport(frame(trace,345,210,true),345,210);
+  assert.ok(Math.abs(live.position(last).x-172.5)<=.5);
+  assert.ok(Math.abs(live.position(last).y-105)<=.5);
+  const saved=viewport(frame(trace,345,210,false),345,210);
+  for(const point of trace){
+    const {x,y}=saved.position(point);
+    assert.ok(x>40 && x<305 && y>40 && y<170);
+  }
 });
 
-test('reconnect settles queued activities once in completion order',()=>{
-  const first=complete({...sample(),scenario:'Offline finish'},indoor,30);
-  const offline=complete(first,walk,example.duration);
-  assert.equal(offline.balance,example.balance);
-  const synced=reconcile({...offline,scenario:'Normal'});
-  assert.equal(synced.sessions[1].xp,10);
-  assert.equal(synced.sessions[0].xp,0);
-  assert.equal(synced.balance,example.balance+4);
-  assert.deepEqual(reconcile(synced),synced);
+test('tile requests stay in bounds at poles and the date line',()=>{
+  const crossing=[{latitude:0,longitude:179.998},{latitude:0,longitude:-179.998}];
+  assert.ok(frame(crossing,360,210,false).z>=15);
+  for(const route of [crossing,[{latitude:90,longitude:0}],[{latitude:-90,longitude:0}]]){
+    const map=viewport(frame(route,360,210,false),360,210);
+    for(const {path,left,top} of map.tiles){
+      const [z,x,y]=path.replace('.png','').split('/').map(Number);
+      assert.ok(x>=0 && y>=0 && x<2**z && y<2**z);
+      assert.ok(left<360 && top<210 && left>-256 && top>-256);
+    }
+  }
 });
 
-test('no-target sessions and empty squads still earn daily XP',()=>{
-  const result=complete({...sample(),scenario:'Empty squad'},{...walk,target:false,noTargets:true},example.duration);
-  assert.equal(result.sessions[0].coins,0);
-  assert.equal(result.sessions[0].contributed,false);
-  assert.equal(result.sessions[0].xp,10);
+test('short routes open at street level and dragging moves the overlay with the tiles',()=>{
+  const route=[london,{latitude:51.5036,longitude:-.1192}];
+  const camera=frame(route,330,210,false);
+  assert.equal(camera.z,18);
+  const before=viewport(camera,330,210).position(london);
+  const after=viewport(pan(camera,60,-28),330,210).position(london);
+  assert.deepEqual(after,{x:before.x+60,y:before.y-28});
 });
 
-test('daily coin cap does not stop the timer or erase history',()=>{
-  let p=sample();
-  for(let i=0;i<17;i++) p=complete(p,walk,example.duration);
-  assert.equal(p.balance,example.balance+30);
-  assert.equal(p.sessions.length,17);
-  assert.equal(p.sessions[0].coins,0);
-  assert.equal(p.sessions[0].seconds,example.duration);
+test('workout IDs use UUID v4 bits without requiring browser randomUUID',()=>{
+  const {workoutId}=require('../.expo/test/workoutId.js');
+  assert.equal(workoutId(new Uint8Array(16).fill(255)),'ffffffff-ffff-4fff-bfff-ffffffffffff');
+  assert.equal(workoutId(new Uint8Array(16)),'00000000-0000-4000-8000-000000000000');
 });
 
-test('weekly edits wait until the effective date',()=>{
-  const draft={...sample(),nextGoal:6,changeOn:nextMonday()};
-  assert.equal(reconcile(draft).goal,3);
-  assert.equal(reconcile({...draft,changeOn:today()}).goal,6);
-  assert.equal(level({...draft,xp:example.nextLevel+5}).xp,5);
+test('a checkpoint tapped after panning uses the same map pixel, including wrapped tiles',()=>{
+  const {separation}=require('../.expo/test/tiles.js');
+  const view=viewport(pan(frame([london],380,260,false),70,-31),380,260);
+  const pin=view.coordinate(125,88);
+  const screen=view.position(pin);
+  assert.ok(Math.abs(screen.x-125)<.001 && Math.abs(screen.y-88)<.001);
+  assert.ok(separation(london,pin)>20);
+  assert.equal(separation(london,london),0);
 });

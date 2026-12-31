@@ -68,6 +68,58 @@ class AdventureApiTests {
     void resetTime() { ((CalendarClock) clock).simulated = null; }
 
     @Test
+    void aPersonalPinIsPrivateAndRequiresAnAccurateFix() throws Exception {
+        var time = (CalendarClock) clock;
+        time.simulated = Instant.parse("2027-02-03T12:00:00Z");
+        var name = account();
+        var start = """
+            {"clientId":"%s","mode":"WALK","checkpoint":"@pin","pin":{"latitude":51.001,"longitude":1.0}}
+            """.formatted(UUID.randomUUID());
+        call(name,body(post("/api/sessions"),start.replace("51.001","91.0")),400);
+        call(name,body(post("/api/sessions"),start.replace("@pin","gate")),400);
+        var summary = call(name,body(post("/api/sessions"),start),200);
+        assertEquals(51.001,summary.at("/pin/latitude").asDouble());
+        String url = "/api/sessions/" + summary.get("id");
+        var bad = """
+            {"latitude":51.001,"longitude":1.0,"accuracy":65}
+            """;
+        assertFalse(call(name,body(post(url+"/points"),bad),200).get("reached").asBoolean());
+        time.simulated = time.instant().plusSeconds(12);
+        assertTrue(call(name,body(post(url+"/points"),bad.replace("65","6")),200).get("reached").asBoolean());
+        assertEquals(0,call(name,post(url+"/FINISH"),200).get("coins").asInt());
+        time.simulated = time.instant().plus(Duration.ofDays(31));
+        context.getBean(SessionController.class).expireRoutes();
+        assertTrue(call(name,get(url),200).path("pin").isNull());
+    }
+
+    @Test
+    void loopRequiresLeavingAndReturningWithGoodGpsAndDoesNotGrantCatalogCoins() throws Exception {
+        var time = (CalendarClock) clock;
+        time.simulated = Instant.parse("2027-01-04T12:00:00Z");
+        var name = account();
+        var matches = call(name,body(post("/api/targets/nearby"),"{\"latitude\":51,\"longitude\":1}"),200);
+        assertEquals("@start",matches.at("/0/id").asText());
+        var start = """
+            {"clientId":"%s","mode":"WALK","checkpoint":"@start"}
+            """.formatted(UUID.randomUUID());
+        call(name,body(post("/api/sessions"),start.replace("WALK","INDOOR").replace("{","{\"place\":\"HOME\",")),400);
+        var path = "/api/sessions/" + call(name,body(post("/api/sessions"),start),200).get("id");
+        var home = """
+            {"latitude":51,"longitude":1,"accuracy":5}
+            """;
+        var away = home.replace(":51,",":51.0006,");
+        for (String point : List.of(home,away.replace(":5}",":80}"),home,away)) {
+            time.simulated = time.instant().plusSeconds(12);
+            assertFalse(call(name,body(post(path+"/points"),point),200).get("reached").asBoolean());
+        }
+        assertTrue(call(name,post(path+"/PAUSE"),200).get("leftOrigin").asBoolean());
+        call(name,post(path+"/RESUME"),200);
+        time.simulated = time.instant().plusSeconds(12);
+        assertTrue(call(name,body(post(path+"/points"),home),200).get("reached").asBoolean());
+        assertEquals(0,call(name,post(path+"/FINISH"),200).get("coins").asInt());
+    }
+
+    @Test
     void squadTargetIsFrozenAndWeeklyGoalsRollOver() throws Exception {
         var time = (CalendarClock) clock;
         time.simulated = Instant.parse("2027-01-04T12:00:00Z");

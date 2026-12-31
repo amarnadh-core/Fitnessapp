@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Move Together",
+    "version": "1.1.0",
     "slug": "move-together",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -8,8 +9,24 @@
       "bundleIdentifier": "com.fitnessapp.movetogether"
     },
     "android": {
-      "package": "com.fitnessapp.movetogether"
+      "package": "com.fitnessapp.movetogether",
+      "versionCode": 2,
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
+    "plugins": [["expo-location", {"isAndroidForegroundServiceEnabled": true}], "./plugins/withPhoneServer"],
     "web": {
       "bundler": "metro"
     }

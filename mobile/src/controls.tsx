@@ -91,7 +91,7 @@ export function Avatar({letter,accent,children}:PropsWithChildren<{letter:string
 export function ExpeditionPath({count}:{count:number}) {
   return <View accessibilityLabel={count+' of 6 nodes completed'} accessible style={[l.between,{marginHorizontal:s.lg}]}>
     <View style={{position:'absolute',width:'100%',height:s.xs,backgroundColor:c.line}}>
-      <View style={{height:s.xs,backgroundColor:c.volt,width:count===6?'100%':'82%'}}/>
+      <View style={{height:s.xs,backgroundColor:c.volt,width:(Math.min(6,Math.max(0,count))/6*100)+'%' as `${number}%`}}/>
     </View>
     {Array.from({length:6},(_,i)=><View key={i} style={[l.center,i<count && l.glow,{
       height:s.step,width:s.step,borderRadius:r.pill,borderWidth:s.hair,

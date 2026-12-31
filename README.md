@@ -1,6 +1,6 @@
 # Move Together
 
-This workspace contains a Spring Boot workout tracker and a separate Expo adventure preview. The tracker includes the workout log, recurring planner, exercise library and progress reports. The mobile preview uses simulated sessions and does not call the API yet.
+This workspace contains a Spring Boot workout tracker and an Expo mobile client. The tracker includes the workout log, recurring planner, exercise library and progress reports. The mobile client uses Spring’s username-only device profiles and SQL storage.
 
 ## Backend and workout tracker
 
@@ -31,24 +31,50 @@ The diagnostic connects over TLS, pings Atlas, checks the authenticated identity
 
 Exit codes: 0 verified, 2 missing or invalid settings, 3 authentication failed, 4 network timeout, 5 other driver failure. If the connection times out, check that Atlas Network Access includes the outbound IP of the machine running the check. The IP of a phone opening Atlas may differ from the server's.
 
-## Mobile design preview
+## Connected mobile app
 
-For a stable web preview from the mobile directory, run `npm run build:web` followed by `npm run preview`. Open http://127.0.0.1:8123/. Device profiles are tied to their origin, so this build and the Expo development URL have independent preview data.
-
-On first launch pick a local username. Continue solo or use the sample squad code `TRAIL72` under Join with invite. For the sample finish, start a checkpoint walk, wait about nine seconds for the accelerated 08:24 timer, then Pause → Finish. Use You → Preview states to try offline rewards, weak GPS, checkpoint completion, no targets and the empty squad. The preview stores profiles, activity and purchases locally. Its routes, squad, report delivery, share links, reactions and network conditions are simulations. No real GPS or push notification access is requested.
-
-In another terminal:
+Run these commands from the repository root in PowerShell with Node 22+ and Java 21.
 
 ```powershell
 cd mobile
 npm ci
 npm run check
 npm test
-npm run web
+npm run build:web
+cd ../backend/fitnessback
+.\mvnw.cmd spring-boot:run
 ```
 
-Use the URL printed by Expo. The approved mobile journey now starts with a local username. Weekly goals and squad membership are optional. The side-by-side review uses the original local design document, which is excluded from the public repository. For that comparison, run `npm run web -- --port 8121` and `npm run review` in separate terminals inside mobile, then visit http://127.0.0.1:8118/.
+Open [Move Together](http://localhost:8080/mobile) on the Spring port. Rebuild the web bundle after changing the client. The root URL serves the workout planner. Spring reads the Expo export from `../../mobile/dist` relative to the backend directory. Override `fitness.mobile-dist` for another location. Include the export alongside the server when hosting.
+
+Choose a username once. The device cookie restores that profile. Another device needs its own unique username. Clearing the device cookie loses access. Weekly goals and joining a squad are optional. Invite codes are only shown at creation. Outdoor tracking needs foreground location permission and a secure context. Free roam and indoor recording work without a checkpoint catalog. Start online. An interrupted finish can queue a private upload locally until sync succeeds.
+
+For Expo on a phone, set `$env:EXPO_PUBLIC_API_URL='https://your-spring-host'` before `npm start`. Use a reachable HTTPS address. The web build uses same-origin cookies at /mobile.
+
+Run `npm run test:live` in mobile with LIVE_API set to a disposable local Spring URL. The test creates two profiles and cleans them up. Use a separate in-memory database for this test.
 
 ## Later hosting
 
 Render can run the Java service. Set `SERVER_ADDRESS=0.0.0.0` and `SERVER_PORT` to the assigned port on the host. Use persistent storage for H2 before saving real data. A Vercel web deployment would need the Spring service hosted separately.
+
+### OpenStreetMap
+
+Explore, outdoor recording and private history share the same tiled map. Use the crosshair for a foreground fix, drag to pan, and use +/− to zoom. Reset restores follow mode or the saved route bounds. The private trace is drawn on the device. Only the owner can fetch it from Spring. Tiles disclose the viewed area and client IP to the tile provider.
+
+The default is the [OpenStreetMap standard tile service](https://operations.osmfoundation.org/policies/tiles/). The app requests visible tiles only. For a larger deployment, set EXPO_PUBLIC_TILE_URL before exporting to the HTTPS base of a compatible 256px XYZ provider serving /{z}/{x}/{y}.png with the appropriate attribution and permissions. Downloaded regions and background tracking are unsupported.
+
+### Android phone test APK
+
+The standalone release embeds EXPO_PUBLIC_API_URL at build time. The Android config allows cleartext traffic only to that configured private IPv4 host for local testing. Use HTTPS for a hosted backend. Keep the phone and Spring server on the same trusted network. A server address change requires a new build.
+
+With the Android SDK, JDK 21 and npm dependencies installed, run in PowerShell from mobile:
+
+```powershell
+$env:EXPO_PUBLIC_API_URL='http://YOUR_LAN_IPV4:8148'
+$env:NODE_ENV='production'
+npx expo prebuild --platform android --no-install
+cd android
+.\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+Use the same private signing key when updating an installed test build. Keep the key and password outside source control. Verify the signed APK with Android build-tools apksigner. For outdoor sessions grant precise location while using the app. The recorder uses foreground GPS. Keep the recording screen open until you finish and reconnect to Spring for queued uploads.

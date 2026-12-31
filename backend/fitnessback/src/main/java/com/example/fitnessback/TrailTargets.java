@@ -16,6 +16,7 @@ import static org.springframework.http.HttpStatus.*;
 @Validated
 @ConfigurationProperties(prefix = "adventure")
 class TrailTargets {
+    static final String LOOP = "@start";
     enum Kind { COIN, CHECKPOINT }
     record Target(@NotNull Kind kind, @NotBlank @Size(max=80) String name,
                   @Min(-90) @Max(90) double latitude, @Min(-180) @Max(180) double longitude,
@@ -48,11 +49,17 @@ class TargetController {
     // Use a body so the player's position isn't placed in URL logs.
     @PostMapping("/nearby")
     List<Match> nearby(@Valid @RequestBody Nearby input) {
-        return catalog.getTargets().entrySet().stream().map(entry -> {
+        var matches = catalog.getTargets().entrySet().stream().map(entry -> {
             var point = entry.getValue();
             return new Match(entry.getKey(), point, Math.round(TrailTargets.metres(
                 input.latitude(), input.longitude(), point.latitude(), point.longitude())));
         }).filter(m -> m.straightLineMetres() <= 2000)
           .sorted(Comparator.comparingLong(Match::straightLineMetres)).limit(30).toList();
+        if (matches.stream().anyMatch(m -> m.target().kind() == TrailTargets.Kind.CHECKPOINT)) return matches;
+        // This is a personal loop, not a verified destination. The first accepted fix anchors it.
+        var items = new ArrayList<>(matches.subList(0, Math.min(29, matches.size())));
+        items.addFirst(new Match(TrailTargets.LOOP, new TrailTargets.Target(TrailTargets.Kind.CHECKPOINT,
+            "Return to start", input.latitude(), input.longitude(), null, null, null), 0));
+        return items;
     }
 }

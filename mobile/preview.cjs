@@ -1,37 +1,15 @@
-// Local review of the production Expo export. Only the generated web files are served.
-const fs = require('node:fs');
-const http = require('node:http');
-const path = require('node:path');
-
-const root = path.join(__dirname, 'dist');
-if (!fs.existsSync(path.join(root, 'index.html'))) {
-  console.error('Run npm run build:web before starting the preview.');
+// Serve the web export and authenticated API on the same origin.
+const {spawn}=require('node:child_process');
+const path=require('node:path');
+const fs=require('node:fs');
+if(!fs.existsSync(path.join(__dirname,'dist','index.html'))){
+  console.error('Build the app first with npm run build:web.');
   process.exit(1);
 }
-
-const mime = {
-  '.html': 'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
-  '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2'
-};
-http.createServer((request, response) => {
-  const url = new URL(request.url, 'http://localhost');
-  const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-  if (!/^[a-zA-Z0-9._/-]+$/.test(name) || name.includes('..') || !['GET','HEAD'].includes(request.method)) {
-    response.writeHead(400).end();
-    return;
-  }
-  const file = path.join(root, name);
-  fs.stat(file, (err, stat) => {
-    if (err || !stat.isFile()) {
-      response.writeHead(404).end();
-      return;
-    }
-    response.writeHead(200, {
-      'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
-      'Cache-Control':'no-store',
-      'Content-Length': stat.size
-    });
-    if (request.method==='HEAD') response.end();
-    else fs.createReadStream(file).on('error',()=>response.destroy()).pipe(response);
+const windows=process.platform==='win32';
+const server=spawn(windows?'cmd.exe':'./mvnw',
+  windows?['/d','/c','mvnw.cmd','spring-boot:run']:['spring-boot:run'],{
+    cwd:path.resolve(__dirname,'../backend/fitnessback'),stdio:'inherit',windowsHide:true
   });
-}).listen(8123,'127.0.0.1',()=>console.log('Production preview: http://127.0.0.1:8123/'));
+console.log('Once Spring starts, open http://localhost:'+(process.env.SERVER_PORT||8080)+'/mobile');
+server.on('exit',status=>{process.exitCode=status??1});

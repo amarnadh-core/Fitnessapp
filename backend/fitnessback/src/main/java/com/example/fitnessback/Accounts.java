@@ -76,7 +76,8 @@ class LoginConfig {
         }
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/app.js", "/planner.js", "/training.js",
-                    "/api/session", "/api/register", "/api/guest", "/error").permitAll()
+                    "/api/session", "/api/register", "/api/guest", "/error",
+                    "/mobile", "/_expo/**", "/assets/**").permitAll()
                 .anyRequest().authenticated())
             .sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(registry)
                 .expiredSessionStrategy(event -> event.getResponse().setStatus(401)))
