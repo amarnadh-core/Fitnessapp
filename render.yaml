@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: move-together-api
+    runtime: docker
+    rootDir: backend/fitnessback
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/session
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: FITNESS_PASSWORD_LOGIN
+        value: "false"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=75.0 -XX:+UseSerialGC"
+      # Set these in Render Dashboard for persistent PostgreSQL (Neon, Supabase, or Render Postgres).
+      # JDBC format: jdbc:postgresql://<host>:<port>/<db>?sslmode=require
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
